@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {notFound} from 'next/navigation';
+import {notFound, permanentRedirect} from 'next/navigation';
 import {articleViewCount,findNews,listNews,sections,clock,sectionNews} from '../../../lib/news';
 import ViewCount from '../view-count';
 import ArticleBody from '../article-body.mjs';
@@ -11,8 +11,15 @@ import ArticleActions from '../../article-actions';
 import {PageSchema, publisherId, team} from '../../page-schema';
 import {absoluteUrl, siteName} from '../../../lib/site';
 
+async function resolveStory(params) {
+  const {slug} = await params;
+  const article = await findNews(slug);
+  if (article && article.slug !== slug) permanentRedirect('/news/' + article.slug);
+  return article;
+}
+
 export async function generateMetadata({params}) {
-  const a=await findNews((await params).slug);
+  const a=await resolveStory(params);
   if (!a) return {};
   const canonical = a.seo_details?.canonical_url || absoluteUrl('/news/'+a.slug);
   const title = a.seo_title || a.title;
@@ -30,7 +37,7 @@ export async function generateMetadata({params}) {
   };
 }
 export default async function Story({params}) {
-  const a=await findNews((await params).slug);
+  const a=await resolveStory(params);
   if (!a) notFound();
   const [section,latest,views]=await Promise.all([sectionNews(a.category,7),listNews(),articleViewCount(a.slug)]);
   const related=section.filter(b=>b.slug!==a.slug).slice(0,4);
