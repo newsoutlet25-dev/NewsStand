@@ -44,6 +44,14 @@
 .category-archive h3 { margin: 8px 0; font-size: 19px; font-weight: 750; line-height: 1.7; }
 .category-archive p { margin: 8px 0 0; color: var(--secondary); font-size: 14px; line-height: 1.9; }
 .category-archive small { color: var(--accent); font-size: 12px; }
+
+.article-reader .category-archive > a {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-self: stretch;
+}
+.article-reader .category-archive > a > div { grid-area: 1 / 1; }
+.article-reader .category-archive > a > img { grid-area: 2 / 1; height: auto; }
 .category-pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px; padding: 32px 0 0; font-size: 13px; }
 .category-pages a { padding: 10px 16px; border: 1px solid var(--control-edge); color: var(--accent); }
 .category-pages a:hover { border-color: var(--accent); background: var(--accent-soft); }
