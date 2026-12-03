@@ -29,3 +29,9 @@
 ملفات `.env.local` و`node_modules` و`.next` مستبعدة من Git. لا تحتاج الواجهة إلى مفتاح service_role.
 
 تتوفر `/sitemap.xml` و`/robots.txt` وبيانات NewsArticle ووسوم المشاركة. تبقى الفهرسة معطلة للعرض المحلي أو عند غياب عنوان عام. يعرض توقيع الخبر «فريق التحرير». بيانات المصدر محفوظة داخليًا، وتُخفى خانة المصدر والتعليقات أسفل الصور من الواجهة إلى أن يطلب مالك الموقع إظهارها. لا تتضمن صفحة الخبر مربع ملخص تحت الصورة.
+
+## SiteOps publication statistics
+
+GET /api/siteops/v1/publication-stats accepts inclusive from and to dates (YYYY-MM-DD, up to 31 days). The default timezone is Asia/Riyadh. The supported content_types value is posts. Public JSON includes total_published across all dates and a daily row for every requested date, including empty days. Counts reflect currently published articles. No client credentials are required. The server uses the existing Supabase server key and the function in supabase/011_siteops_publication_stats.sql. Responses are cached internally for up to five minutes and limited to 60 requests per IP per minute per Render instance. All responses carry X-Robots-Tag: noindex.
+
+Run node tests/siteops.mjs to test parameter validation, cache behavior, database failure and rate limiting.
