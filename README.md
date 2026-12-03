@@ -35,3 +35,5 @@
 GET /api/siteops/v1/publication-stats accepts inclusive from and to dates (YYYY-MM-DD, up to 31 days). The default timezone is Asia/Riyadh. The supported content_types value is posts. Public JSON includes total_published across all dates and a daily row for every requested date, including empty days. Counts reflect currently published articles. No client credentials are required. The server uses the existing Supabase server key and the function in supabase/011_siteops_publication_stats.sql. Responses are cached internally for up to five minutes and limited to 60 requests per IP per minute per Render instance. All responses carry X-Robots-Tag: noindex.
 
 Run node tests/siteops.mjs to test parameter validation, cache behavior, database failure and rate limiting.
+
+See [public analytics and Search Console setup](docs/public-analytics.md) for the unified JSON endpoint and optional Google authorization.

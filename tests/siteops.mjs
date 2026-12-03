@@ -8,6 +8,7 @@ const request = (query, ip = '192.0.2.1') => publicationStats(new Request('https
 }));
 let calls = 0;
 globalThis.fetch = async (_, options) => {
+  if (!options.body) return Response.json([{publication_enabled:true}]);
   calls++;
   const args = JSON.parse(options.body);
   assert.equal(args.zone, 'Asia/Riyadh');
@@ -22,7 +23,7 @@ const month = 'from=2026-01-01&to=2026-01-31';
 assert.equal((await request(month)).status, 200);
 assert.equal((await request(month + '&content_types=posts,posts')).headers.get('X-Robots-Tag'), 'noindex');
 assert.equal(calls, 1);
-globalThis.fetch = async () => Response.json({}, {status: 500});
+globalThis.fetch = async (_, options) => options.body ? Response.json({}, {status: 500}) : Response.json([{publication_enabled:true}]);
 assert.equal((await request('from=2026-03-01&to=2026-03-01')).status, 503);
 for (let n = 0; n < 60; n++) assert.equal((await request(month, '192.0.2.2')).status, 200);
 assert.equal((await request(month, '192.0.2.2')).status, 429);
