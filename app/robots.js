@@ -12,10 +12,7 @@ export default function robots() {
   const stats = '/api/siteops/v1/publication-stats';
   const statsRules = [stats + '$', stats + '?'];
   return {
-    rules: [
-      {userAgent: '*', allow: ['/', ...statsRules], disallow},
-      ...crawlers.map(userAgent => ({userAgent, allow: ['/', '/llms.txt', ...statsRules], disallow}))
-    ],
+    rules: {userAgent: ['*', ...crawlers], allow: ['/', '/llms.txt', ...statsRules], disallow},
     sitemap: absoluteUrl('/sitemap.xml')
   };
 }
