@@ -9,10 +9,8 @@ const crawlers = [
 export default function robots() {
   if (isDemo) return {rules:{userAgent:'*',disallow:'/'}};
   const disallow = ['/api/', '/admin'];
-  const stats = '/api/siteops/v1/publication-stats';
-  const statsRules = [stats + '$', stats + '?'];
   return {
-    rules: {userAgent: ['*', ...crawlers], allow: ['/', '/llms.txt', ...statsRules], disallow},
+    rules: {userAgent: ['*', ...crawlers], allow: ['/', '/llms.txt'], disallow},
     sitemap: absoluteUrl('/sitemap.xml')
   };
 }
