@@ -25,7 +25,7 @@ export async function generateMetadata({params}) {
   const title = a.seo_title || a.title;
   const description = a.seo_description || a.summary;
   const {keywords,open_graph:og={},twitter={}} = a.seo_details || {};
-  const socialImage = og.image || a.image || '/icon.png';
+  const socialImage = a.image || og.image || '/icon.png';
   return {
     title, description, keywords,
     ...(a.seo_details?.index!==undefined || a.seo_details?.follow!==undefined ? {robots:{index:a.seo_details.index ?? true,follow:a.seo_details.follow ?? true}} : {}),
@@ -33,7 +33,7 @@ export async function generateMetadata({params}) {
     openGraph:{type:'article',siteName,title:og.title || title,description:og.description || description,url:canonical,
       locale:'ar_SA',authors:[absoluteUrl('/authors/editorial-team')],publishedTime:a.published_at,section:sections[a.category],images:[{url:socialImage,alt:og.image_alt || a.title}]},
     twitter:{card:a.seo_details?.twitter_card || 'summary_large_image',title:twitter.title || og.title || title,description:twitter.description || og.description || description,
-      images:[{url:twitter.image || socialImage,alt:twitter.image_alt || og.image_alt || a.title}]}
+      images:[{url:a.image || twitter.image || socialImage,alt:twitter.image_alt || og.image_alt || a.title}]}
   };
 }
 function storyImageText(story) {
@@ -69,7 +69,10 @@ export default async function Story({params}) {
           <ViewCount key={a.slug} slug={a.slug} initialCount={views}/>
           <span>مدة القراءة: {minutes===1?'دقيقة واحدة':minutes===2?'دقيقتان':minutes.toLocaleString('ar-SA')+(minutes%100>=3 && minutes%100<=10?' دقائق':' دقيقة')}</span>
         </small></div></div>
-      {a.image && <figure style={{margin:0}}><img className="reader-photo" src={a.image} alt={a.seo_title || a.title} title={a.lead_image_details?.title}/>
+      {a.image && <figure style={{margin:0}}><picture>
+        {a.featured_media?.ready && <source media="(max-width: 640px)" srcSet={a.image+'?w=640 1x, '+a.image+' 2x'}/>}
+        <img className="reader-photo" src={a.image} alt={a.seo_title || a.title} title={a.lead_image_details?.title}/>
+      </picture>
         {a.lead_image_details?.caption && <figcaption>{a.lead_image_details.caption}</figcaption>}
         {a.lead_image_details?.description && <p>{a.lead_image_details.description}</p>}</figure>}
       <ArticleActions title={a.title} url={structured.mainEntityOfPage}/>

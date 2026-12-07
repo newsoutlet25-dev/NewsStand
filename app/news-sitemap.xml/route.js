@@ -26,8 +26,9 @@ export async function GET(request) {
     const entries = articles.slice(start,start+pageSize).map(a =>
       '<url><loc>'+xml(a.url)+'</loc><news:news><news:publication><news:name>'+xml(siteName)+
       '</news:name><news:language>ar</news:language></news:publication><news:publication_date>'+
-      new Date(a.published).toISOString()+'</news:publication_date><news:title>'+xml(a.title)+'</news:title></news:news></url>');
-    body = '<urlset xmlns="'+ns+'" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">'+entries.join('\n')+'</urlset>';
+      new Date(a.published).toISOString()+'</news:publication_date><news:title>'+xml(a.title)+'</news:title></news:news>'+
+      (a.image?'<image:image><image:loc>'+xml(a.image)+'</image:loc></image:image>':'')+'</url>');
+    body = '<urlset xmlns="'+ns+'" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'+entries.join('\n')+'</urlset>';
   }
   return new Response('<?xml version="1.0" encoding="UTF-8"?>\n'+body,{
     headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=0, s-maxage=60'}

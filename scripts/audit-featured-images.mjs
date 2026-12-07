@@ -7,6 +7,13 @@ import sharp from 'sharp';
 const [dir, phase] = process.argv.slice(2);
 if (!dir || !['old','new'].includes(phase)) throw Error('Expected audit directory and old or new');
 const inventory = JSON.parse(await readFile(join(dir,'before.json'),'utf8'));
+const originals=new Map();
+if(phase==='new'){
+  for(const line of (await readFile(join(dir,'old.jsonl'),'utf8')).trim().split('\n')){
+    const record=JSON.parse(line);
+    originals.set(record.url,record);
+  }
+}
 const output = join(dir,phase+'.jsonl');
 const blobs = join(dir,'originals');
 await mkdir(blobs,{recursive:true});
@@ -38,12 +45,20 @@ async function run() {
         if(!width || !height || (phase==='new' && (format!=='webp' || !type?.startsWith('image/webp')))) throw Error('Unexpected image');
         const hash=createHash('sha256').update(bytes).digest('hex');
         if(phase==='old') await writeFile(join(blobs,hash),bytes);
-        result={url,slug:a.slug,ok:true,status:r.status,type,format,width,height,hash};
+        const original=originals.get(a.image);
+        let meanPixelError=null;
+        if (original?.ok) {
+          const thumbnail=input=>sharp(input).rotate().resize(32,32,{fit:'fill'}).flatten({background:'white'}).toColourspace('srgb').raw().toBuffer();
+          const [before,after]=await Promise.all([thumbnail(join(blobs,original.hash)),thumbnail(bytes)]);
+          meanPixelError=before.reduce((sum,v,i)=>sum+Math.abs(v-after[i]),0)/before.length;
+          if(meanPixelError>8) throw Error('Different image: '+meanPixelError.toFixed(2));
+        }
+        result={url,slug:a.slug,ok:true,status:r.status,type,format,width,height,hash,meanPixelError};
         break;
       } catch(e) {result={url,slug:a.slug,ok:false,error:e.cause?.code||e.message};}
     }
     await appendFile(output,JSON.stringify(result)+'\n');
   }
 }
-await Promise.all(Array.from({length:4},run));
+await Promise.all(Array.from({length:phase==='new'?2:4},run));
 console.log(phase,queue.length,'requests completed');
