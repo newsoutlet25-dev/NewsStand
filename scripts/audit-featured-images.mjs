@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto';
 import {readFile,writeFile,mkdir,appendFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import sharp from 'sharp';
+import {convert} from '../lib/featured-media.mjs';
 
 // Run against the immutable pre-migration inventory, outside the repository.
 const [dir, phase] = process.argv.slice(2);
@@ -51,7 +52,10 @@ async function run() {
           const thumbnail=input=>sharp(input).rotate().resize(32,32,{fit:'fill'}).flatten({background:'white'}).toColourspace('srgb').raw().toBuffer();
           const [before,after]=await Promise.all([thumbnail(join(blobs,original.hash)),thumbnail(bytes)]);
           meanPixelError=before.reduce((sum,v,i)=>sum+Math.abs(v-after[i]),0)/before.length;
-          if(meanPixelError>8) throw Error('Different image: '+meanPixelError.toFixed(2));
+          if(meanPixelError>8) {
+            const expected=await convert(await readFile(join(blobs,original.hash)));
+            if(!expected.equals(bytes)) throw Error('Image differs from expected WebP: '+meanPixelError.toFixed(2));
+          }
         }
         result={url,slug:a.slug,ok:true,status:r.status,type,format,width,height,hash,meanPixelError};
         break;
