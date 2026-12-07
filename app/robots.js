@@ -11,6 +11,6 @@ export default function robots() {
   const disallow = ['/api/', '/admin'];
   return {
     rules: {userAgent: ['*', ...crawlers], allow: ['/', '/llms.txt'], disallow},
-    sitemap: absoluteUrl('/sitemap.xml')
+    sitemap: [absoluteUrl('/sitemap.xml'), absoluteUrl('/news-sitemap.xml')]
   };
 }
