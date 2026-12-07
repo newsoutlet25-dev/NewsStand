@@ -69,7 +69,7 @@ export default async function Story({params}) {
           <ViewCount key={a.slug} slug={a.slug} initialCount={views}/>
           <span>مدة القراءة: {minutes===1?'دقيقة واحدة':minutes===2?'دقيقتان':minutes.toLocaleString('ar-SA')+(minutes%100>=3 && minutes%100<=10?' دقائق':' دقيقة')}</span>
         </small></div></div>
-      {a.image && <figure style={{margin:0}}><img className="reader-photo" src={a.image} alt={a.lead_image_details?.alt ?? a.title} title={a.lead_image_details?.title}/>
+      {a.image && <figure style={{margin:0}}><img className="reader-photo" src={a.image} alt={a.seo_title || a.title} title={a.lead_image_details?.title}/>
         {a.lead_image_details?.caption && <figcaption>{a.lead_image_details.caption}</figcaption>}
         {a.lead_image_details?.description && <p>{a.lead_image_details.description}</p>}</figure>}
       <ArticleActions title={a.title} url={structured.mainEntityOfPage}/>
