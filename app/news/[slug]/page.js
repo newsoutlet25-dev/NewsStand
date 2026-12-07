@@ -36,6 +36,11 @@ export async function generateMetadata({params}) {
       images:[{url:twitter.image || socialImage,alt:twitter.image_alt || og.image_alt || a.title}]}
   };
 }
+function storyImageText(story) {
+  const alt = story.lead_image_details?.alt?.trim() || story.title;
+  return {alt, title: story.lead_image_details?.title?.trim() || alt};
+}
+
 export default async function Story({params}) {
   const a=await resolveStory(params);
   if (!a) notFound();
@@ -80,7 +85,7 @@ export default async function Story({params}) {
       <Discussion title={a.title} articleUrl={structured.mainEntityOfPage} excerpt={a.body.slice(0,600)} publication={siteName}/>
     </article>
     {!!related.length && <div className="related-rail"><h2>أخبار ذات علاقة</h2>
-      {related.map(b=><Link key={b.slug} href={'/news/'+b.slug}><img src={b.image} alt=""/><div><h3>{b.title}</h3><Published story={b}/></div></Link>)}</div>}</div>
-    {!!following.length && <section><h2 className="reader-heading">اقرأ أيضًا</h2><div className="category-archive">{following.map(b=><Link key={b.slug} href={'/news/'+b.slug}><img src={b.image} alt="" loading="lazy"/><div><small>{sections[b.category]}</small><h3>{b.title}</h3></div></Link>)}</div></section>}
+      {related.map(b=><Link key={b.slug} href={'/news/'+b.slug} aria-label={b.title}><img src={b.image} {...storyImageText(b)}/><div><h3>{b.title}</h3><Published story={b}/></div></Link>)}</div>}</div>
+    {!!following.length && <section><h2 className="reader-heading">اقرأ أيضًا</h2><div className="category-archive">{following.map(b=><Link key={b.slug} href={'/news/'+b.slug} aria-label={b.title}><img src={b.image} {...storyImageText(b)} loading="lazy"/><div><small>{sections[b.category]}</small><h3>{b.title}</h3></div></Link>)}</div></section>}
   </div>;
 }
