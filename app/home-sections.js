@@ -1,9 +1,10 @@
+import {articlePath} from '../lib/article-path.mjs';
 import Link from 'next/link';
 import DepartmentRail from './department-rail';
 import {sectionNews, sections} from '../lib/news';
 
 const dateFormat = new Intl.DateTimeFormat('ar', {dateStyle:'long', timeZone:'Asia/Riyadh'});
-const url = story => '/news/' + story.slug;
+const url = story => articlePath(story);
 function DateLine({story}) {
   return <time dateTime={story.published_at}>{dateFormat.format(new Date(story.published_at))}</time>;
 }

@@ -1,3 +1,4 @@
+import {articlePath} from '../lib/article-path.mjs';
 import {isDemo, sitemapNews} from '../lib/news';
 import {sections} from '../lib/sections';
 import {absoluteUrl, siteUrl} from '../lib/site';
@@ -14,7 +15,7 @@ export default async function sitemap() {
     {url:absoluteUrl('/about')},
     {url:absoluteUrl('/privacy')},
     ...Object.keys(sections).map(section => ({url:absoluteUrl('/'+section)})),
-    ...articles.map(article => ({url:absoluteUrl('/news/'+article.slug),lastModified:article.published_at,
+    ...articles.map(article => ({url:absoluteUrl(articlePath(article)),lastModified:article.published_at,
       ...(article.image ? {images:[article.image]} : {})}))
   ];
 }

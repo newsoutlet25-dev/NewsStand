@@ -1,8 +1,9 @@
+import {articlePath,articleCanonical} from '../../../lib/article-path.mjs';
 import Link from 'next/link';
 import {notFound, permanentRedirect} from 'next/navigation';
 import {articleViewCount,findNews,listNews,sections,clock,sectionNews} from '../../../lib/news';
-import ViewCount from '../view-count';
-import ArticleBody from '../article-body.mjs';
+import ViewCount from '../../news/view-count';
+import ArticleBody from '../../news/article-body.mjs';
 
 import Discussion from '../../discussion';
 import Published from '../../published';
@@ -12,16 +13,17 @@ import {PageSchema, publisherId, team} from '../../page-schema';
 import {absoluteUrl, siteName} from '../../../lib/site';
 
 async function resolveStory(params) {
-  const {slug} = await params;
+  const {section,slug} = await params;
+  if (!Object.hasOwn(sections,section)) notFound();
   const article = await findNews(slug);
-  if (article && article.slug !== slug) permanentRedirect('/news/' + article.slug);
+  if (article && (article.slug !== slug || article.category !== section)) permanentRedirect(articlePath(article));
   return article;
 }
 
 export async function generateMetadata({params}) {
   const a=await resolveStory(params);
   if (!a) return {};
-  const canonical = a.seo_details?.canonical_url || absoluteUrl('/news/'+a.slug);
+  const canonical = articleCanonical(a);
   const title = a.seo_title || a.title;
   const description = a.seo_description || a.summary;
   const {keywords,open_graph:og={},twitter={}} = a.seo_details || {};
@@ -50,13 +52,13 @@ export default async function Story({params}) {
   const minutes=Math.max(1,Math.ceil(a.body.trim().split(/\s+/).length/200));
   const author = 'فريق التحرير';
   const structured = {
-    '@id':absoluteUrl('/news/'+a.slug+'#article'), '@type':'NewsArticle',
+    '@id':absoluteUrl(articlePath(a)+'#article'), '@type':'NewsArticle',
     headline:a.title, description:a.seo_description || a.summary, keywords:a.seo_details?.keywords,
     image:[a.image,...(a.additional_images || []).map(photo=>photo.url)].filter(Boolean).map(url=>absoluteUrl(url)),
     datePublished:a.published_at, inLanguage:'ar', articleSection:sections[a.category],
     author:team,
     publisher:{'@id':publisherId},
-    mainEntityOfPage:absoluteUrl('/news/'+a.slug)
+    mainEntityOfPage:absoluteUrl(articlePath(a))
   };
   return <div className="article-reader">
     <PageSchema path={structured.mainEntityOfPage} name={a.title} parents={[[sections[a.category],'/'+a.category]]} entity={structured}/>
@@ -88,7 +90,7 @@ export default async function Story({params}) {
       <Discussion title={a.title} articleUrl={structured.mainEntityOfPage} excerpt={a.body.slice(0,600)} publication={siteName}/>
     </article>
     {!!related.length && <div className="related-rail"><h2>أخبار ذات علاقة</h2>
-      {related.map(b=><Link key={b.slug} href={'/news/'+b.slug} aria-label={b.title}><img src={b.image} {...storyImageText(b)}/><div><h3>{b.title}</h3><Published story={b}/></div></Link>)}</div>}</div>
-    {!!following.length && <section><h2 className="reader-heading">اقرأ أيضًا</h2><div className="category-archive">{following.map(b=><Link key={b.slug} href={'/news/'+b.slug} aria-label={b.title}><img src={b.image} {...storyImageText(b)} loading="lazy"/><div><small>{sections[b.category]}</small><h3>{b.title}</h3></div></Link>)}</div></section>}
+      {related.map(b=><Link key={b.slug} href={articlePath(b)} aria-label={b.title}><img src={b.image} {...storyImageText(b)}/><div><h3>{b.title}</h3><Published story={b}/></div></Link>)}</div>}</div>
+    {!!following.length && <section><h2 className="reader-heading">اقرأ أيضًا</h2><div className="category-archive">{following.map(b=><Link key={b.slug} href={articlePath(b)} aria-label={b.title}><img src={b.image} {...storyImageText(b)} loading="lazy"/><div><small>{sections[b.category]}</small><h3>{b.title}</h3></div></Link>)}</div></section>}
   </div>;
 }

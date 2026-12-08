@@ -1,4 +1,6 @@
 'use client';
+import {articlePath} from '../lib/article-path.mjs';
+
 import {useState} from 'react';
 import Link from 'next/link';
 import {IconSearch} from '@tabler/icons-react';
@@ -16,7 +18,7 @@ export function Shelf({articles,section,search,home}){
  <div className="cards" id="shelf-cards">
    {shown.map(article => (
      <article key={article.slug}>
-       <Link href={'/news/' + article.slug}>
+       <Link href={articlePath(article)}>
          <img src={article.image} alt="" loading="lazy"/>
          <div className="card-copy">
            <small>{labels[article.category]}</small>

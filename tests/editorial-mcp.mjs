@@ -48,7 +48,7 @@ try {
   assert.equal(row.published_at,null);
   assert.equal((await call('publish_draft',{slug:'fixture',version:1})).isError,true);
   const pub=data(await call('publish_draft',{slug:'fixture',version:2}));
-  assert.equal(pub.status,'published');assert.equal(pub.url,'https://mshraq.com/news/fixture');
+  assert.equal(pub.status,'published');assert.equal(pub.url,'https://mshraq.com/local/fixture');
   const stored=data(await call('get_article',{slug:'fixture'})).body;
   assert.equal(stored,'مقدمة\n\n## عنوان رئيسي فرعي\nفقرة\n### تفاصيل\n<script>alert(1)</script>');
   const render=body=>renderToStaticMarkup(createElement(ArticleBody,{body}));

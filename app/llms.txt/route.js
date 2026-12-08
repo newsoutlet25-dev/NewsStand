@@ -1,3 +1,4 @@
+import {articlePath} from '../../lib/article-path.mjs';
 import {guideArticles} from '../../lib/news';
 import {pageMetadata} from '../../lib/page-metadata';
 import {sections} from '../../lib/sections';
@@ -23,7 +24,7 @@ export async function GET() {
     entry('خريطة الموقع', '/sitemap.xml'), '', '## التصنيفات', '',
     ...Object.entries(sections).map(([key, name]) => entry(name, '/' + key, pageMetadata(key, '/' + key).description)),
     '', '## أرشيف الأخبار من الأحدث إلى الأقدم', '',
-    ...articles.map(article => entry(article.title, '/news/' + encodeURIComponent(article.slug), article.summary)), ''
+    ...articles.map(article => entry(article.title, articlePath(article), article.summary)), ''
   ];
   return new Response(lines.join('\n'), {headers: {'Content-Type': 'text/plain; charset=utf-8'}});
 }

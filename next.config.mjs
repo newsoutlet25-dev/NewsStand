@@ -8,10 +8,6 @@ export default {
       destination: 'https://mshraq.com/:path*',
       permanent: true
     }));
-    return [...domains, {
-      source: '/news/okaz-:id([0-9]+)',
-      destination: '/news/:id',
-      permanent: true
-    }];
+    return domains;
   }
 };

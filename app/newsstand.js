@@ -1,3 +1,4 @@
+import {articlePath} from '../lib/article-path.mjs';
 import Link from 'next/link';
 import {sections} from '../lib/sections';
 import Published from './published';
@@ -9,7 +10,7 @@ export default function FeaturedNews({stories}) {
   return (
     <section className="featured-news" aria-label="أبرز الأخبار">
       <article className="featured-lead">
-        <Link href={'/news/' + lead.slug}>
+        <Link href={articlePath(lead)}>
           <img src={lead.image} alt="" fetchPriority="high"/>
           <span className="story-category">{sections[lead.category]}</span>
           <h1>{lead.title}</h1>
@@ -20,7 +21,7 @@ export default function FeaturedNews({stories}) {
         <div className="featured-stories">
           {rest.map(story => (
             <article key={story.slug}>
-              <Link href={'/news/' + story.slug} title={story.title}>
+              <Link href={articlePath(story)} title={story.title}>
                 <img src={story.image} alt=""/>
                 <div>
                   <span className="story-category">{sections[story.category]}</span>

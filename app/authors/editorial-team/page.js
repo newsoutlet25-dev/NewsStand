@@ -1,3 +1,4 @@
+import {articlePath} from '../../../lib/article-path.mjs';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {editorialTeamNews, sections} from '../../../lib/news';
@@ -35,7 +36,7 @@ export default async function EditorialTeamPage({searchParams}) {
     <section aria-labelledby="team-news">
       <h2 id="team-news" className="reader-heading">أحدث أخبار الفريق</h2>
       <div className="category-archive">{stories.map(story =>
-        <Link key={story.slug} href={'/news/' + story.slug}>
+        <Link key={story.slug} href={articlePath(story)}>
           <img src={story.image} alt="" loading="lazy"/>
           <div><small>{sections[story.category]} · <Published story={story}/></small><h3>{story.title}</h3></div>
         </Link>

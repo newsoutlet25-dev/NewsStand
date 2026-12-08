@@ -1,3 +1,4 @@
+import {articlePath} from '../lib/article-path.mjs';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {sectionNews, sections} from '../lib/news';
@@ -5,7 +6,7 @@ import './reader.css';
 
 import {PageSchema} from './page-schema';
 import Published from './published';
-const path = story => '/news/' + story.slug;
+const path = story => articlePath(story);
 export default async function CategoryPage({category, page='1'}) {
   if (!Object.hasOwn(sections,category) || !/^[1-9]\d{0,5}$/.test(page)) notFound();
   const number=Number(page), size=23, name=sections[category];
