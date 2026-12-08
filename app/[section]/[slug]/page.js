@@ -86,7 +86,6 @@ export default async function Story({params}) {
           {photo.description && <p>{photo.description}</p>}
         </figure>)}
       </section>}
-      {!!a.tags?.length && <p aria-label="وسوم المقال">{a.tags.join(' · ')}</p>}
       <Discussion title={a.title} articleUrl={structured.mainEntityOfPage} excerpt={a.body.slice(0,600)} publication={siteName}/>
     </article>
     {!!related.length && <div className="related-rail"><h2>أخبار ذات علاقة</h2>
