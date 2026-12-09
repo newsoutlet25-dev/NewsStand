@@ -126,5 +126,6 @@
 }
 .byline-link { color: var(--accent); text-decoration: underline; text-underline-offset: .25em; }
 
+.category-banner .author-bio { max-width: 48rem; line-height: 1.9; margin-bottom: 14px; }
 .author-links { display: flex; flex-wrap: wrap; gap: 10px 24px; color: var(--accent); }
 .author-links a { text-decoration: underline; text-underline-offset: .25em; }

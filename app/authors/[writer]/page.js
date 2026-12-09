@@ -30,7 +30,7 @@ export async function generateMetadata({params,searchParams}) {
   const page = pageNumber((await searchParams).page);
   const metadata = writer ? {
     title:writer.name + ' | أخبار ' + writer.topics.join(' و'),
-    description:'تصفّح أرشيف ' + writer.name + ' في مشراق حسب تاريخ النشر. الأقسام المشمولة هي ' + writer.topics.join(' و') + '.',
+    description:writer.bio,
     keywords:[writer.name, ...writer.topics, 'مشراق']
   } : undefined;
   return pageMetadata('team', pageLink(writer,page), page, metadata);
@@ -48,6 +48,7 @@ export default async function WriterPage({params,searchParams}) {
     <header className="category-banner">
       <div className="reader-crumb"><Link href="/">الرئيسية</Link> ‹ {writer && <><Link href="/authors/editorial-team">فريق التحرير</Link> ‹ </>}{profile.name}</div>
       <h1>{profile.name}</h1>
+      {writer && <p className="author-bio">{writer.bio}</p>}
       <nav aria-label={writer ? 'أقسام الكاتب' : 'كتّاب مشراق'} className="author-links">
         {writer ? writer.categories.map(key => <Link key={key} href={'/'+key}>{sections[key]}</Link>)
           : authors.map(item => <Link key={item.slug} href={item.path}>{item.name}</Link>)}
