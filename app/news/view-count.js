@@ -26,6 +26,6 @@ export default function ViewCount({slug, initialCount}) {
   }, [slug]);
   if (count == null) return null;
   return <span className="story-views" title="عدد المشاهدات">
-    <IconEye size={16} aria-hidden="true"/>{count.toLocaleString('ar-SA')} مشاهدة
+    <IconEye size={16} aria-hidden="true"/>{count.toLocaleString('en-US')} {count % 100 >= 3 && count % 100 <= 10 ? 'مشاهدات' : 'مشاهدة'}
   </span>;
 }
