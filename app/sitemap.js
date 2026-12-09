@@ -1,3 +1,4 @@
+import {authors} from '../lib/authors.mjs';
 import {articlePath} from '../lib/article-path.mjs';
 import {isDemo, sitemapNews} from '../lib/news';
 import {sections} from '../lib/sections';
@@ -12,6 +13,7 @@ export default async function sitemap() {
     {url:absoluteUrl('/')},
     {url:absoluteUrl('/?latest=1')},
     {url:absoluteUrl('/authors/editorial-team')},
+    ...authors.map(writer => ({url:absoluteUrl(writer.path)})),
     {url:absoluteUrl('/about')},
     {url:absoluteUrl('/privacy')},
     ...Object.keys(sections).map(section => ({url:absoluteUrl('/'+section)})),

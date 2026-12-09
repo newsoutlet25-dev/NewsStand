@@ -1,3 +1,4 @@
+import {authors} from '../../lib/authors.mjs';
 import {articlePath} from '../../lib/article-path.mjs';
 import {guideArticles} from '../../lib/news';
 import {pageMetadata} from '../../lib/page-metadata';
@@ -20,6 +21,7 @@ export async function GET() {
     '# ' + siteName, '', '> صحيفة رقمية باللغة العربية. ' + siteDescription, '',
     '## عن الصحيفة', '',
     entry('الرئيسية', '/'), entry('من نحن', '/about'), entry('فريق التحرير', '/authors/editorial-team'),
+    ...authors.map(writer => entry(writer.name, writer.path, writer.topics.join('، '))),
     entry('البحث في الأخبار', '/?search=1'), entry('سياسة الخصوصية', '/privacy'),
     entry('خريطة الموقع', '/sitemap.xml'), '', '## التصنيفات', '',
     ...Object.entries(sections).map(([key, name]) => entry(name, '/' + key, pageMetadata(key, '/' + key).description)),

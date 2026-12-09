@@ -1,3 +1,4 @@
+import {authorFor,authorProfile} from '../../../lib/authors.mjs';
 import {articlePath,articleCanonical} from '../../../lib/article-path.mjs';
 import Link from 'next/link';
 import {notFound, permanentRedirect} from 'next/navigation';
@@ -9,7 +10,7 @@ import Discussion from '../../discussion';
 import Published from '../../published';
 import '../../reader.css';
 import ArticleActions from '../../article-actions';
-import {PageSchema, publisherId, team} from '../../page-schema';
+import {PageSchema, publisherId} from '../../page-schema';
 import {absoluteUrl, siteName} from '../../../lib/site';
 
 async function resolveStory(params) {
@@ -33,7 +34,7 @@ export async function generateMetadata({params}) {
     ...(a.seo_details?.index!==undefined || a.seo_details?.follow!==undefined ? {robots:{index:a.seo_details.index ?? true,follow:a.seo_details.follow ?? true}} : {}),
     alternates:{canonical},
     openGraph:{type:'article',siteName,title:og.title || title,description:og.description || description,url:canonical,
-      locale:'ar_SA',authors:[absoluteUrl('/authors/editorial-team')],publishedTime:a.published_at,section:sections[a.category],images:[{url:socialImage,alt:og.image_alt || a.title}]},
+      locale:'ar_SA',authors:[absoluteUrl(authorFor(a.category).path)],publishedTime:a.published_at,section:sections[a.category],images:[{url:socialImage,alt:og.image_alt || a.title}]},
     twitter:{card:a.seo_details?.twitter_card || 'summary_large_image',title:twitter.title || og.title || title,description:twitter.description || og.description || description,
       images:[{url:a.image || twitter.image || socialImage,alt:twitter.image_alt || og.image_alt || a.title}]}
   };
@@ -50,13 +51,13 @@ export default async function Story({params}) {
   const related=section.filter(b=>b.slug!==a.slug).slice(0,4);
   const following=latest.filter(b=>b.slug!==a.slug && !related.some(r=>r.slug===b.slug)).slice(0,6);
   const minutes=Math.max(1,Math.ceil(a.body.trim().split(/\s+/).length/200));
-  const author = 'فريق التحرير';
+  const writer = authorFor(a.category);
   const structured = {
     '@id':absoluteUrl(articlePath(a)+'#article'), '@type':'NewsArticle',
     headline:a.title, description:a.seo_description || a.summary, keywords:a.seo_details?.keywords,
     image:[a.image,...(a.additional_images || []).map(photo=>photo.url)].filter(Boolean).map(url=>absoluteUrl(url)),
     datePublished:a.published_at, inLanguage:'ar', articleSection:sections[a.category],
-    author:team,
+    author:authorProfile(writer),
     publisher:{'@id':publisherId},
     mainEntityOfPage:absoluteUrl(articlePath(a))
   };
@@ -66,7 +67,7 @@ export default async function Story({params}) {
     <div className="reader-grid"><article className="reader-main">
       <header><div className="reading-meta"><Link href={'/'+a.category}>{sections[a.category]}</Link>
         </div><h1>{a.title}</h1></header>
-      <div className="reader-author"><span className="avatar">م</span><div><b><Link href="/authors/editorial-team" rel="author" className="byline-link">{author}</Link></b>
+      <div className="reader-author"><span className="avatar" aria-hidden="true">{writer.name[0]}</span><div><b><Link href={writer.path} rel="author" className="byline-link">{writer.name}</Link></b>
         <small className="story-details"><span>نُشر في <Published story={a}/> · {clock(a.published_at)}</span>
           <ViewCount key={a.slug} slug={a.slug} initialCount={views}/>
           <span>مدة القراءة: {minutes===1?'دقيقة واحدة':minutes===2?'دقيقتان':minutes.toLocaleString('ar-SA')+(minutes%100>=3 && minutes%100<=10?' دقائق':' دقيقة')}</span>
