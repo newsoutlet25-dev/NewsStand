@@ -1,3 +1,4 @@
+import {SiteDate} from './published';
 import {PageSchema} from './page-schema';
 import Link from 'next/link';
 import './information.css';
@@ -9,7 +10,7 @@ export default function InformationPage({title, introduction, children, updated,
     <header className="information-header">
       <h1>{title}</h1>
       <p>{introduction}</p>
-      {updated && <small>آخر تحديث: <time dateTime="2026-11-19">19 نوفمبر 2026</time></small>}
+      {updated && <small>آخر تحديث: <SiteDate value="2026-11-19"/></small>}
     </header>
     <div className="information-body">{children}</div>
     <div className="information-links"><Link href="/about">من نحن</Link><Link href="/privacy">سياسة الخصوصية</Link><Link href="/">العودة للرئيسية</Link></div>

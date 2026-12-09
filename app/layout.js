@@ -5,6 +5,7 @@ import './header.css';
 import {Suspense} from 'react';
 import Navigation from './navigation';
 import {SiteSchema} from './page-schema';
+import {SiteDate} from './published';
 import Footer from './footer';
 import {siteName, siteDescription, siteUrl} from '../lib/site';
 import Link from 'next/link';
@@ -23,10 +24,6 @@ export const metadata = {
 export const dynamic='force-dynamic';
 export default function Layout({children}) {
   const now = new Date();
-  const date = new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-arab', {
-    dateStyle: 'full',
-    timeZone: 'Asia/Riyadh'
-  }).format(now);
 
   return <html lang="ar" dir="rtl"><body id="top"><SiteSchema/>
     <svg width="0" height="0" style={{position:'absolute'}} aria-hidden="true" focusable="false">
@@ -49,7 +46,7 @@ export default function Layout({children}) {
         <Link href="/" className="edition-name" aria-label={siteName + '، الرئيسية'}>{siteName}</Link>
         <div className="edition-dateline">
           <span>الرياض</span>
-          <time dateTime={now.toISOString()}>{date}</time>
+          <SiteDate value={now.toISOString()}/>
         </div>
         <Link href="/?search=1" className="edition-search" aria-label="البحث في الأخبار">
           <IconSearch size={19} stroke={1.7} aria-hidden="true"/>

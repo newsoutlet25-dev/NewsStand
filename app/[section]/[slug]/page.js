@@ -68,7 +68,7 @@ export default async function Story({params}) {
       <header><div className="reading-meta"><Link href={'/'+a.category}>{sections[a.category]}</Link>
         </div><h1>{a.title}</h1></header>
       <div className="reader-author"><span className="avatar" aria-hidden="true">{writer.name[0]}</span><div><b><Link href={writer.path} rel="author" className="byline-link">{writer.name}</Link></b>
-        <small className="story-details"><span>نُشر في <Published story={a} numeric/> · <bdi dir="ltr">{clock(a.published_at)}</bdi></span>
+        <small className="story-details"><span>نُشر في <Published story={a}/> · <bdi dir="ltr">{clock(a.published_at)}</bdi></span>
           <ViewCount key={a.slug} slug={a.slug} initialCount={views}/>
           <span>مدة القراءة: {minutes} {minutes % 100 >= 3 && minutes % 100 <= 10 ? 'دقائق' : 'دقيقة'}</span>
         </small></div></div>
